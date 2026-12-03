@@ -3,6 +3,9 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+env:
+  PYTHONUTF8: "1"
+  PYTHONIOENCODING: utf-8
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -13,7 +16,6 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - run: pip install flet==0.28.3
-      # If PyMuPDF is not available for Android, retry without it (PDF reading is then disabled on the phone)
       - run: flet build apk -v || (sed -i 's/, "pymupdf"//' pyproject.toml && flet build apk -v)
       - uses: actions/upload-artifact@v4
         with: { name: my-library-android, path: build/apk }
