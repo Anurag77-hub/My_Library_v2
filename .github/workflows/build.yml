@@ -1,0 +1,29 @@
+name: Build My Library
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - run: pip install flet==0.28.3
+      # If PyMuPDF is not available for Android, retry without it (PDF reading is then disabled on the phone)
+      - run: flet build apk -v || (sed -i 's/, "pymupdf"//' pyproject.toml && flet build apk -v)
+      - uses: actions/upload-artifact@v4
+        with: { name: my-library-android, path: build/apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install flet==0.28.3
+      - run: flet build windows -v
+      - uses: actions/upload-artifact@v4
+        with: { name: my-library-windows, path: build/windows }
