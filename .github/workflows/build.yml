@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: pip install flet==0.28.3
-      - run: flet build windows -v
+      - run: pip install "flet[all]==0.28.3" pymupdf pyinstaller
+      - run: flet pack main.py --name "My Library"
       - uses: actions/upload-artifact@v4
-        with: { name: my-library-windows, path: build/windows }
+        with: { name: my-library-windows, path: dist }
