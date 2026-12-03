@@ -1403,6 +1403,12 @@ class App:
         self.page.open(dlg)
 
     # ---- adding books -------------------------------------------------------------------
+    def error_dialog(self, title, ex):
+        dlg = ft.AlertDialog(title=ft.Text(title), bgcolor="#2B1A0E", content=ft.Text(
+            f"{type(ex).__name__}: {ex}\n\nStorage folder:\n{APP_DIR}", selectable=True, size=13),
+            actions=[ft.TextButton("Close", on_click=lambda e: self.page.close(dlg))])
+        self.page.open(dlg)
+
     @safe
     def add_click(self, e):
         self.picker.pick_files(dialog_title="Choose a book (PDF, EPUB, TXT)", allow_multiple=False,
@@ -1414,7 +1420,7 @@ class App:
             return
         f = e.files[0]
         if not f.path:
-            self.snack("This device did not give a file path. Use the Android/desktop app.")
+            self.error_dialog("No file path", Exception("The file picker returned no path for " + str(f.name)))
             return
         self.details_dlg(None, f.path, os.path.splitext(f.name)[0].replace("_", " ").replace("-", " "))
 
@@ -1456,7 +1462,11 @@ class App:
                     self.update_book(book, **kw)
                     return
                 dest = os.path.join(BOOKS_DIR, f"{int(time.time())}_{os.path.basename(file_path)}")
-                shutil.copy(file_path, dest)
+                try:
+                    shutil.copy(file_path, dest)
+                except Exception as ex:      # could not copy into app storage: keep using the original file
+                    log_error(ex)
+                    dest = file_path
                 total = 0
                 if dest.lower().endswith(".pdf") and fitz:
                     try:
@@ -1477,7 +1487,7 @@ class App:
                 self.snack("Book added to your shelf")
             except Exception as ex:
                 log_error(ex)
-                self.snack("Could not save the book (is there free storage?)")
+                self.error_dialog("Could not save the book", ex)
         dlg = ft.AlertDialog(
             title=ft.Text("Edit details" if editing else "Add book"), bgcolor="#2B1A0E",
             content=ft.Column([title, author, dd, new, self.cover_text, pick], tight=True,
