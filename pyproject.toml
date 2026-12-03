@@ -1,0 +1,15 @@
+[project]
+name = "my-library"
+version = "2.0.0"
+description = "Wooden-shelf library and book reader"
+requires-python = ">=3.10"
+dependencies = ["flet==0.28.3", "pymupdf"]
+
+[tool.flet]
+product = "My Library"
+company = "Anurag Raut"
+org = "com.anuragraut.library"
+copyright = "Copyright (c) Anurag Raut"
+
+[tool.flet.app]
+path = "."
